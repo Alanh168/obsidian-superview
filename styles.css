@@ -1,1 +1,228 @@
-/* SuperView — styles will be added here as features are ported. */
+/* --- Merged top toolbar ------------------------------------------------- */
+/* Hide the per-leaf bottom view-header once its nav buttons, title, and
+   view-actions have been hoisted into the top tab-header-container slots. */
+.workspace-tabs.superview-top-toolbar
+    .workspace-tab-container
+    > .workspace-leaf
+    .view-header {
+    display: none !important;
+}
+
+/* Make the top tab-header-container a flex row so we can reorder children
+   without moving them around in the DOM. position: relative lets us absolute-
+   position the single-tab title for true window-centering. */
+.workspace-tabs.superview-top-toolbar > .workspace-tab-header-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+/* Neutralize flex-grow on any child we don't explicitly opt in below.
+   Obsidian uses invisible flex:1 spacers inside the tab-header-container to
+   center the tab strip in normal mode — those are what created the growing
+   gap between the left sidebar icon and the back/forward arrows. */
+.workspace-tabs.superview-top-toolbar > .workspace-tab-header-container > * {
+    flex-grow: 0 !important;
+}
+
+/* Any child we don't explicitly style (sidebar-toggle button, drag regions,
+   internal spacers) — push ahead of our left slot so back/forward land
+   immediately to the RIGHT of the sidebar icon, not to its left. */
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > *:not(.superview-top-toolbar-left-slot):not(.superview-top-toolbar-center-slot):not(.superview-top-toolbar-right-slot):not(.workspace-tab-header-container-inner):not(.workspace-tab-header-new-tab):not(.workspace-tab-header-tab-list) {
+    order: -200;
+}
+
+/* Final visual order, left → right:
+     (stray children → order -200, includes the sidebar-toggle icon)
+     1 left slot (back/forward)       — order -100 so only stray children
+                                        precede it
+     2 tab strip OR center title      — single-tab mode swaps which shows
+     3 new-tab (+)
+     4 right slot (view-actions)
+     5 tab-list (chevron) */
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .superview-top-toolbar-left-slot {
+    order: -100;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .workspace-tab-header-container-inner {
+    order: 2;
+    /* flex-basis: 0 forces the inner to take all remaining space between the
+       left slot and the new-tab button (instead of hugging the tabs' natural
+       width, which left a big empty gap on the right). Combined with
+       justify-content: center, tab headers cluster in the middle so a pair of
+       tabs reads as "centered in the toolbar" rather than left-packed. */
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+}
+
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .superview-top-toolbar-center-slot {
+    display: none; /* shown only in single-tab mode below */
+}
+
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .workspace-tab-header-new-tab {
+    order: 3;
+    margin-right: 0 !important;
+}
+
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .superview-top-toolbar-right-slot {
+    order: 4;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .workspace-tab-header-tab-list {
+    order: 5;
+}
+
+/* Single-tab mode:
+   - hide the tab strip (no longer needed as a title surface)
+   - pin the title-container absolutely to the container's horizontal center
+     so it stays window-centered regardless of left/right group widths
+   - push the right-side cluster (new-tab + actions + tab-list) to the right
+     edge via margin-left:auto on the new-tab, since the tab strip is no
+     longer there to consume the middle space. */
+.workspace-tabs.superview-top-toolbar.superview-single-tab
+    > .workspace-tab-header-container
+    > .workspace-tab-header-container-inner {
+    display: none;
+}
+.workspace-tabs.superview-top-toolbar.superview-single-tab
+    > .workspace-tab-header-container
+    > .superview-top-toolbar-center-slot {
+    display: flex;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    justify-content: center;
+    align-items: center;
+    max-width: 60%;
+    min-width: 0;
+}
+.workspace-tabs.superview-top-toolbar.superview-single-tab
+    > .workspace-tab-header-container
+    > .workspace-tab-header-new-tab {
+    margin-left: auto;
+}
+
+/* Flush the tab bottoms against the editor.
+
+   The header container has its own top/bottom padding that keeps the side
+   icons vertically centered — we want to keep the TOP padding (so icons stay
+   put) but make the active tab escape the BOTTOM padding so its base touches
+   the editor below. We do that by:
+     • zeroing the header container's bottom padding/border/shadow
+     • stretching the inner strip so tabs fill the remaining height
+     • giving the tab a calc(100% + X) height plus a negative margin-bottom
+       so its painted box extends past where flex would naturally stop,
+       covering any remaining spacing Obsidian's theme applies between the
+       header and the editor
+     • also zeroing any top spacing on the editor pane itself
+
+   --svw-tab-drop is tuned to bridge the most common Obsidian theme gap
+   (Default, Minimal, Things). Tabs behind the active one get the same
+   treatment so they all align cleanly. */
+.workspace-tabs.superview-top-toolbar {
+    --svw-tab-size: 14px;
+    --svw-tab-drop: 14px;
+}
+.workspace-tabs.superview-top-toolbar > .workspace-tab-header-container,
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .workspace-tab-header-container-inner {
+    padding-top: var(--svw-tab-size) !important;
+    padding-bottom: var(--svw-tab-size) !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+.workspace-tabs.superview-top-toolbar
+    > .workspace-tab-header-container
+    > .workspace-tab-header-container-inner {
+    align-items: stretch !important;
+}
+.workspace-tabs.superview-top-toolbar > .workspace-tab-container {
+    border-top: 20px !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    box-shadow: none !important;
+}
+.workspace-tabs.superview-top-toolbar .workspace-tab-header {
+    align-self: stretch !important;
+    /* Overshoot the natural height so the tab's paint extends into (and
+       through) any theme spacing between the header and editor. */
+    height: calc(100% + var(--svw-tab-drop)) !important;
+    margin-bottom: calc(-1 * var(--svw-tab-drop)) !important;
+    padding-top: var(--svw-tab-size) !important;
+    padding-bottom: var(--svw-tab-size) !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+/* Keep the title text centered regardless of hover state. The close button
+   is the only thing that toggles on hover — pull just it out of flex flow so
+   its appearance no longer nudges the title. Symmetric padding reserves the
+   same amount of room on both sides of the inner, and height:100% forces the
+   inner to fill the tab's full vertical space (otherwise absolute-positioning
+   a child collapses the flex row to the title's text height and the tab
+   visually shrinks). */
+.workspace-tabs.superview-top-toolbar .workspace-tab-header-inner {
+    position: relative !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    /* The tab box overshoots its container by --svw-tab-drop (see above),
+       so content centered inside it lands half that distance below the
+       container's center where the side icons sit. Pull it back up. */
+    transform: translateY(calc(-0.65 * var(--svw-tab-drop))) !important;
+}
+.workspace-tabs.superview-top-toolbar .workspace-tab-header-inner-title {
+    flex: 0 1 auto !important;
+    text-align: center !important;
+}
+.workspace-tabs.superview-top-toolbar .workspace-tab-header-inner-close-button {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+}
+
+/* Inactive-tab hover: paint the whole tap-target (.workspace-tab-header)
+   with the same button hover color rather than just the inner, so the
+   highlight spans the full tab width. Strip the inner's default hover
+   paint AND border so only the outer tab's hover color shows. */
+.workspace-tabs.superview-top-toolbar
+    .workspace-tab-header:not(.is-active):not(.mod-active):hover {
+    background-color: var(--nav-item-background-hover) !important;
+}
+.workspace-tabs.superview-top-toolbar
+    .workspace-tab-header:not(.is-active):not(.mod-active):hover
+    .workspace-tab-header-inner {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
