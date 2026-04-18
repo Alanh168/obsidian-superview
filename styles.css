@@ -237,7 +237,7 @@
 .workspace-leaf-content[data-type="markdown"]
     .markdown-preview-view::-webkit-scrollbar {
     display: block !important;
-    width: 10px;
+    width: 12px;
 }
 
 /* Reserve a small band at the top and bottom of the track (the "button"
