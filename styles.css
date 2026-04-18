@@ -237,7 +237,7 @@
 .workspace-leaf-content[data-type="markdown"]
     .markdown-preview-view::-webkit-scrollbar {
     display: block !important;
-    width: 12px;
+    width: 12px; // Pill Size (Width)
 }
 
 /* Reserve a small band at the top and bottom of the track (the "button"
@@ -259,10 +259,11 @@
     .markdown-preview-view::-webkit-scrollbar-thumb {
     background-color: var(--icon-color) !important;
     border-radius: 999px !important;
-    /* Obsidian's default makes the thumb narrower than the track via a
-       transparent padding-box border that hugs the right edge. Zero the
-       border and use a padding-box clip so the thumb fills the full track
-       width. */
+    /* Force a taller pill so the scrollbar reads as Xcode's elongated
+       capsule rather than Obsidian's short nub. Webkit sizes the thumb
+       from viewport/content ratio, so short documents get tiny thumbs
+       without this floor. */
+    min-height: 23px !important; // Pill Size (Height)
     border: 0 !important;
     background-clip: padding-box !important;
 }
