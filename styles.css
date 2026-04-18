@@ -226,3 +226,43 @@
     border: none !important;
     box-shadow: none !important;
 }
+
+/* --- Xcode-style editor scrollbar --------------------------------------
+   Override Obsidian's thin right-leaning scrollbar with a rounded pill
+    that's centered in a full-width track and
+   stops short of the pane's top/bottom edges — preparing the gutter for
+   the MiniMap plugin. Applies in both source (.cm-scroller) and reading
+   (.markdown-preview-view) modes of markdown leaves. */
+.workspace-leaf-content[data-type="markdown"] .cm-scroller::-webkit-scrollbar,
+.workspace-leaf-content[data-type="markdown"]
+    .markdown-preview-view::-webkit-scrollbar {
+    display: block !important;
+    width: 10px;
+}
+
+/* Reserve a small band at the top and bottom of the track (the "button"
+   pseudo is normally up/down arrows — we keep it 0-wide but give it a
+   height so it consumes space the thumb can't enter). This is what creates
+   the ~1% top + ~1% bottom padding around the thumb. */
+.workspace-leaf-content[data-type="markdown"]
+    .cm-scroller::-webkit-scrollbar-button,
+.workspace-leaf-content[data-type="markdown"]
+    .markdown-preview-view::-webkit-scrollbar-button {
+    display: block !important;
+    height: 2px;
+    width: 0;
+}
+
+.workspace-leaf-content[data-type="markdown"]
+    .cm-scroller::-webkit-scrollbar-thumb,
+.workspace-leaf-content[data-type="markdown"]
+    .markdown-preview-view::-webkit-scrollbar-thumb {
+    background-color: var(--icon-color) !important;
+    border-radius: 999px !important;
+    /* Obsidian's default makes the thumb narrower than the track via a
+       transparent padding-box border that hugs the right edge. Zero the
+       border and use a padding-box clip so the thumb fills the full track
+       width. */
+    border: 0 !important;
+    background-clip: padding-box !important;
+}
