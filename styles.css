@@ -267,3 +267,61 @@
     border: 0 !important;
     background-clip: padding-box !important;
 }
+
+/* --- Canvas minimap -----------------------------------------------------
+   Layout right→left: [scrollbar 0–12px][minimap 12–102px][content 102+].
+   We keep the scroller pane-wide (so its webkit scrollbar stays on the
+   pane's right edge) and use padding-right on the scroller to reserve 102
+   px for minimap + scrollbar. The minimap sits right:12px so it clears the
+   scrollbar track. 12 matches the scrollbar width set in the thumb rules
+   above — change both together if one changes. */
+.view-content.superview-has-minimap {
+    --superview-minimap-width: 90px;
+    position: relative;
+}
+.view-content.superview-has-minimap .cm-scroller,
+.view-content.superview-has-minimap .markdown-preview-view {
+    /* Reserve minimap + 12px scrollbar track on the right. */
+    padding-right: calc(var(--superview-minimap-width) + 12px) !important;
+}
+
+.superview-minimap {
+    position: absolute;
+    top: 0;
+    right: 12px;
+    bottom: 0;
+    width: var(--superview-minimap-width);
+    overflow: hidden;
+    background-color: var(--background-secondary);
+    border-left: 1px solid var(--background-modifier-border);
+    z-index: 5;
+    user-select: none;
+    cursor: pointer;
+}
+
+.superview-minimap-canvas-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+
+.superview-minimap-canvas {
+    display: block;
+    pointer-events: auto;
+}
+
+.superview-minimap-highlight {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: var(--background-modifier-hover);
+    pointer-events: auto;
+    cursor: ns-resize;
+    z-index: 2;
+    transition: opacity 0.1s ease;
+}
+
+.superview-minimap-highlight.dragging {
+    opacity: 0.55;
+}
